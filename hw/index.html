@@ -26,7 +26,7 @@ var m=document.getElementById("m"),who=document.getElementById("who"),out=docume
 function e(s){return String(s||"").replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]})}
 function td(){return new Date(Date.now()+9*36e5).toISOString().slice(0,10)}
 function run(){return google.script.run.withFailureHandler(function(x){m.innerHTML="<div class=msg>"+e(x.message)+"</div>"})}
-function login(){out.style.display="none";who.textContent="에듀플렉스 구미산동점";
+function login(){try{google.script.run.hwInfo("")}catch(x){}out.style.display="none";who.textContent="에듀플렉스 구미산동점";
  m.innerHTML="<div class=\"c lg\"><h2>오늘의 숙제, 사진으로 내기</h2><p class=note>내 이름과 선생님께 받은 숫자 4자리를 넣어 주세요.</p>"+
  "<input id=nm placeholder=\"이름 (예: 김에듀)\" autocomplete=off><input id=pn placeholder=\"숫자 4자리\" inputmode=numeric maxlength=4 autocomplete=off>"+
  "<div class=err id=er></div><button class=\"b b1\" id=go>숙제함 들어가기</button></div>";
@@ -34,7 +34,7 @@ function login(){out.style.display="none";who.textContent="에듀플렉스 구�
   if(!n||!/^\d{4}$/.test(p)){er.textContent="이름과 숫자 4자리를 넣어 주세요.";return}er.textContent="확인 중…";
   google.script.run.withSuccessHandler(function(r){if(!r.ok){er.textContent=r.msg;return}T=r.token;try{localStorage.setItem("hwTok",T)}catch(x){}load()})
    .withFailureHandler(function(x){er.textContent=x.message}).hwLogin(n,p)}}
-function load(){if(!T)return login();run().withSuccessHandler(show).hwInfo(T)}
+function load(){if(!T)return login();try{var c=JSON.parse(localStorage.getItem("hwList")||"null");if(c&&c.t===T&&c.r&&c.r.ok){show(c.r);who.textContent=c.r.name+" 학생 · 새로 확인 중…"}}catch(x){}run().withSuccessHandler(function(r){try{if(r&&r.ok)localStorage.setItem("hwList",JSON.stringify({t:T,r:r}));else localStorage.removeItem("hwList")}catch(x){}show(r)}).hwInfo(T)}
 function show(r){if(!r.ok){try{localStorage.removeItem("hwTok")}catch(x){}T="";return login()}
  who.textContent=r.name+" 학생";out.style.display="";
  if(!r.list.length){m.innerHTML="<div class=msg>지금 낼 숙제가 없습니다. 👍</div>";return}
