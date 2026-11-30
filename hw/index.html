@@ -1,0 +1,58 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>숙제 제출 · 에듀플렉스</title><meta name="theme-color" content="#0a5cac"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><link rel="manifest" href="manifest.json"><script>window.APP_EXEC="https://script.google.com/macros/s/AKfycbwFByBq52tkbA6M_xwjUAULatoF5dILKmno4dkjF0sVsDaAK4AIrWiDzRVfJSKmNn55Ew/exec";(function(){function mk(){var S=null,F=null,o={withSuccessHandler:function(f){S=f;return o},withFailureHandler:function(f){F=f;return o}};
+['appLoad','appSave','hwLogin','hwInfo','hwDone','hwUpload'].forEach(function(n){o[n]=function(){var a=[].slice.call(arguments),s=S,f=F;
+fetch(window.APP_EXEC,{method:'POST',body:new URLSearchParams({rpc:n,args:JSON.stringify(a)})}).then(function(r){return r.json()}).then(function(j){if(j.ok){s&&s(j.r)}else{f&&f(new Error(j.err))}})
+.catch(function(){f&&f(new Error('인터넷 연결을 확인하고 다시 해 주세요.'))})}});return o}
+window.google=window.google||{};google.script=google.script||{};Object.defineProperty(google.script,'run',{get:mk,configurable:true});})();</script><style>
+body{margin:0;font:16px/1.5 "Malgun Gothic",sans-serif;background:#f4f8fc;color:#212b36}
+header{background:#0a5cac;color:#fff;padding:14px 16px;display:flex;align-items:center;gap:10px}
+header b{font-size:18px}header .who{font-size:13px;opacity:.85}header a{margin-left:auto;color:#fff;font-size:12px;opacity:.8}
+main{padding:12px 14px 40px;max-width:560px;margin:0 auto}
+.c{background:#fff;border-radius:12px;padding:14px;margin-bottom:12px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.s{display:inline-block;background:#e8f1fa;color:#0a5cac;border-radius:6px;padding:1px 8px;font-weight:700;font-size:13px}
+.d{float:right;font-size:13px;color:#5f6b79}.late{color:#d93025;font-weight:700}.w{margin:6px 0 10px;font-weight:700}
+.row{display:flex;gap:8px}.row>*{flex:1}
+.b{display:block;text-align:center;border-radius:10px;padding:11px 6px;font-weight:700;font-size:15px;border:0;font-family:inherit;cursor:pointer}
+.b1{background:#0a5cac;color:#fff}.b2{background:#fff;color:#0a5cac;border:2px solid #0a5cac}.b2.on{background:#e6f4ea;color:#1e8e3e;border-color:#1e8e3e}
+label.b input{display:none}.ok{color:#1e8e3e;font-weight:700;font-size:14px;margin-top:8px}.msg{text-align:center;color:#5f6b79;padding:30px 0}
+.lg input{width:100%;box-sizing:border-box;font:inherit;padding:12px;border:1px solid #d4deea;border-radius:10px;margin:6px 0 12px}
+.lg h2{margin:4px 0 2px;color:#0a5cac}.note{color:#5f6b79;font-size:13px}.err{color:#d93025;font-size:14px;min-height:20px}
+.chk{color:#1e8e3e;font-weight:700}
+</style></head><body>
+<header><div><b>📚 숙제 제출</b><div class="who" id="who">에듀플렉스 구미산동점</div></div><a href="#" id="out" style="display:none">다른 학생</a></header>
+<main id="m"><div class="msg">불러오는 중…</div></main>
+<script>
+var T=new URLSearchParams(location.search).get("t")||"";try{if(!T)T=localStorage.getItem("hwTok")||"";}catch(x){}
+var m=document.getElementById("m"),who=document.getElementById("who"),out=document.getElementById("out");
+function e(s){return String(s||"").replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]})}
+function td(){return new Date(Date.now()+9*36e5).toISOString().slice(0,10)}
+function run(){return google.script.run.withFailureHandler(function(x){m.innerHTML="<div class=msg>"+e(x.message)+"</div>"})}
+function login(){out.style.display="none";who.textContent="에듀플렉스 구미산동점";
+ m.innerHTML="<div class=\"c lg\"><h2>오늘의 숙제, 사진으로 내기</h2><p class=note>내 이름과 선생님께 받은 숫자 4자리를 넣어 주세요.</p>"+
+ "<input id=nm placeholder=\"이름 (예: 김에듀)\" autocomplete=off><input id=pn placeholder=\"숫자 4자리\" inputmode=numeric maxlength=4 autocomplete=off>"+
+ "<div class=err id=er></div><button class=\"b b1\" id=go>숙제함 들어가기</button></div>";
+ document.getElementById("go").onclick=function(){var n=document.getElementById("nm").value.trim(),p=document.getElementById("pn").value.trim(),er=document.getElementById("er");
+  if(!n||!/^\d{4}$/.test(p)){er.textContent="이름과 숫자 4자리를 넣어 주세요.";return}er.textContent="확인 중…";
+  google.script.run.withSuccessHandler(function(r){if(!r.ok){er.textContent=r.msg;return}T=r.token;try{localStorage.setItem("hwTok",T)}catch(x){}load()})
+   .withFailureHandler(function(x){er.textContent=x.message}).hwLogin(n,p)}}
+function load(){if(!T)return login();run().withSuccessHandler(show).hwInfo(T)}
+function show(r){if(!r.ok){try{localStorage.removeItem("hwTok")}catch(x){}T="";return login()}
+ who.textContent=r.name+" 학생";out.style.display="";
+ if(!r.list.length){m.innerHTML="<div class=msg>지금 낼 숙제가 없습니다. 👍</div>";return}
+ m.innerHTML="<p class=note>숙제를 끝내면 ‘다 했어요’를 누르고, 공책·문제집은 사진으로, 읽기·말하기 숙제는 녹음이나 영상으로 올려 주세요.</p>"+r.list.map(function(h){
+  var late=h.due&&h.due<td()&&h.st!=="완료",cnt=[h.np?"사진 "+h.np:"",h.nv?"영상 "+h.nv:"",h.na?"녹음 "+h.na:""].filter(Boolean).join(" · ");
+  return "<div class=c><span class=s>"+e(h.subj||"숙제")+"</span><span class=\"d "+(late?"late":"")+"\">"+(h.due?"마감 "+h.due.slice(5).replace("-","/"):"")+(late?" (지남)":"")+"</span>"+
+  "<div class=w>"+e(h.what)+"</div>"+(h.st==="완료"?"<div class=ok>✔ 선생님이 검사했습니다</div>":
+  "<div class=row><button class=\"b b2"+(h.done?" on":"")+"\" data-done=\""+e(h.id)+"\">"+(h.done?"✔ 다 했어요":"다 했어요")+"</button>"+
+  "<label class=\"b b1\">📷 사진·영상·녹음<input type=file accept=\"image/*,video/*,audio/*\" multiple data-id=\""+e(h.id)+"\"></label></div>")+
+  "<div class=ok id=\"r_"+e(h.id)+"\">"+(cnt?"올린 파일: "+cnt+" · 마지막 "+h.last.slice(5):"")+"</div></div>"}).join("")}
+out.onclick=function(ev){ev.preventDefault();try{localStorage.removeItem("hwTok")}catch(x){}T="";login()};
+document.addEventListener("click",function(ev){var b=ev.target.closest&&ev.target.closest("[data-done]");if(!b||b.classList.contains("on"))return;
+ b.textContent="보내는 중…";google.script.run.withSuccessHandler(function(){b.classList.add("on");b.textContent="✔ 다 했어요"}).withFailureHandler(function(x){b.textContent=x.message}).hwDone(T,b.getAttribute("data-done"))});
+document.addEventListener("change",function(ev){var i=ev.target;if(!i.files||!i.files.length)return;var id=i.getAttribute("data-id"),box=document.getElementById("r_"+id),fs=[].slice.call(i.files),n=0;
+ box.textContent="올리는 중… (0/"+fs.length+")";(function nx(){if(n>=fs.length){box.textContent="✔ "+fs.length+"개 올렸습니다. 선생님이 확인할게요!";setTimeout(load,1500);return}
+ var f=fs[n];if(!/^image\//.test(f.type)&&f.size>25*1024*1024){box.innerHTML="<span class=late>"+e(f.name)+": 25MB보다 커서 올릴 수 없습니다. 짧게 다시 찍어 주세요.</span>";return}
+ prep(f,function(u){google.script.run.withSuccessHandler(function(){n++;box.textContent="올리는 중… ("+n+"/"+fs.length+")";nx()}).withFailureHandler(function(x){box.innerHTML="<span class=late>"+e(x.message)+"</span>"}).hwUpload(T,id,u)})})()});
+function prep(f,cb){var r=new FileReader();r.onload=function(){if(!/^image\//.test(f.type))return cb(r.result);var im=new Image();im.onload=function(){var k=Math.min(1,1600/Math.max(im.width,im.height)),c=document.createElement("canvas");
+ c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);cb(c.toDataURL("image/jpeg",.82))};im.src=r.result};r.readAsDataURL(f)}
+load();
+</script></body></html>
