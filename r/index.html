@@ -1,0 +1,17 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>학습 리포트 · 에듀플렉스 구미산동점</title>
+<style>body{margin:0;font:16px/1.6 "Malgun Gothic","Apple SD Gothic Neo",sans-serif;background:#fff;color:#5f6b79}.ld{text-align:center;padding:90px 20px}.ld img{height:34px}
+.sp{width:34px;height:34px;border:4px solid #dbe7f3;border-top-color:#0a5cac;border-radius:50%;margin:28px auto 14px;animation:r .8s linear infinite}@keyframes r{to{transform:rotate(360deg)}}
+.sub{font-size:13px;color:#8a97a8;min-height:20px}button{margin-top:14px;font:inherit;font-size:15px;background:#0a5cac;color:#fff;border:0;border-radius:8px;padding:9px 18px}</style></head>
+<body><div class="ld"><img src="logo.png" alt="에듀플렉스"><div class="sp" id="sp"></div><div id="m">학습 리포트를 불러오는 중입니다…</div><div class="sub" id="s"></div></div>
+<script>(function(){var X="https://script.google.com/macros/s/AKfycbwFByBq52tkbA6M_xwjUAULatoF5dILKmno4dkjF0sVsDaAK4AIrWiDzRVfJSKmNn55Ew/exec",t=(new URLSearchParams(location.search).get("t")||"").replace(/[^\w]/g,""),K="rp_"+t;
+var m=document.getElementById("m"),s=document.getElementById("s"),sp=document.getElementById("sp");
+function show(o){document.open();document.write(o.html);document.close();document.title=o.title}
+function err(x){sp.style.display="none";m.textContent=x;s.innerHTML='<button onclick="location.reload()">다시 열기</button>'}
+if(t.length<30)return err("리포트 주소가 올바르지 않습니다.");
+try{var c=JSON.parse(localStorage.getItem(K)||"null");if(c&&c.html)return show(c)}catch(x){}
+var w=setTimeout(function(){s.textContent="처음 열 때는 몇 초 걸릴 수 있습니다."},3500),n=0;
+(function go(){fetch(X,{method:"POST",body:new URLSearchParams({rpc:"rptGet",args:JSON.stringify([t])})}).then(function(r){return r.json()}).then(function(j){clearTimeout(w);
+ if(!j.ok)return err(j.err||"리포트를 열지 못했습니다.");
+ try{localStorage.setItem(K,JSON.stringify(j.r))}catch(x){try{Object.keys(localStorage).forEach(function(k){if(k.indexOf("rp_")===0)localStorage.removeItem(k)})}catch(y){}}
+ show(j.r)}).catch(function(){if(++n<2)return setTimeout(go,1500);clearTimeout(w);err("인터넷 연결을 확인하고 다시 열어 주세요.")})})();
+})();</script></body></html>
